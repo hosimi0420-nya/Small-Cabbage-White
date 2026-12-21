@@ -1,0 +1,1973 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>小菜蟲養成記：紋白蝶的一生</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Noto+Sans+TC:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #F8F5EC;
+            color: #3E4239;
+            font-family: 'Noto Sans TC', sans-serif;
+            overflow-x: hidden;
+        }
+        .font-serif-tc {
+            font-family: 'Noto Serif TC', serif;
+        }
+        .soft-card {
+            background: rgba(255, 252, 245, 0.96);
+            border: 1px solid #DED6C5;
+            box-shadow: 0 6px 24px rgba(82, 74, 58, 0.08);
+        }
+        .tool-btn {
+            background: #FFFFFF;
+            border: 1px solid #D5CEBE;
+            color: #464B3F;
+            transition: all 0.18s ease;
+            box-shadow: 0 2px 6px rgba(70, 62, 48, 0.05);
+        }
+        .tool-btn:hover:not(:disabled) {
+            background: #F1F6EC;
+            border-color: #9EB58F;
+            transform: translateY(-1px);
+        }
+        .tool-btn:active:not(:disabled) {
+            transform: translateY(0) scale(0.98);
+        }
+        .tool-btn.active {
+            background: #E2EEDB;
+            border-color: #7D9B6B;
+            color: #2F4225;
+            font-weight: 600;
+        }
+        .tool-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        .raise-btn {
+            background: #FFF6E3;
+            border: 1px solid #DEC086;
+            color: #6B4D1C;
+            font-weight: 500;
+        }
+        .raise-btn:hover:not(:disabled) {
+            background: #FDEBC4;
+            border-color: #C9A055;
+        }
+        .stage-chip {
+            background: #F7F3EA;
+            border: 1px solid #DDD5C4;
+            color: #55594E;
+            transition: all 0.18s ease;
+        }
+        .stage-chip:hover {
+            background: #EAF2E4;
+            border-color: #9DB58D;
+        }
+        .stage-chip.active {
+            background: #7A9968;
+            border-color: #698657;
+            color: #FFFFFF;
+            font-weight: 500;
+            box-shadow: 0 2px 8px rgba(105, 134, 87, 0.28);
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            touch-action: manipulation;
+        }
+    </style>
+</head>
+<body class="min-h-screen py-4 px-3 sm:px-6 flex flex-col items-center">
+
+    <div class="w-full max-w-4xl flex flex-col gap-3">
+
+        <!-- 頂部標題與資訊列 -->
+        <header class="soft-card rounded-2xl px-4 py-3 sm:px-6 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <h1 class="font-serif-tc text-xl sm:text-2xl font-semibold text-[#36422F] tracking-wide">
+                        小菜蟲養成記
+                        <span class="text-sm sm:text-base font-normal text-[#6C7762] ml-1">紋白蝶的一生</span>
+                    </h1>
+                    <!-- 已養育隻數徽章 -->
+                    <span class="inline-flex items-center gap-1 rounded-full bg-[#EAF2E4] border border-[#C6D8BA] px-2.5 py-0.5 text-xs font-medium text-[#3B542E]">
+                        <span>🦋</span>
+                        <span>已養育</span>
+                        <span id="raisedCountText" class="font-semibold">0</span>
+                        <span>隻</span>
+                    </span>
+                </div>
+                <p id="stageSubtitle" class="text-xs sm:text-sm text-[#6E6A5E] mt-0.5">
+                    目前階段：<strong id="stageNameText" class="text-[#4B643D]">1 齡幼蟲</strong>
+                    <span id="stageSizeText" class="ml-1 opacity-80">(約 2 mm)</span>
+                </p>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="guideBtn" type="button" class="tool-btn rounded-full px-3.5 py-1.5 text-xs sm:text-sm flex items-center gap-1.5">
+                    <span>📖</span>
+                    <span>觀察圖鑑</span>
+                </button>
+                <button id="soundBtn" type="button" class="tool-btn rounded-full px-3.5 py-1.5 text-xs sm:text-sm flex items-center gap-1.5" aria-label="切換音效">
+                    <span id="soundIcon">🔊</span>
+                    <span id="soundLabel" class="hidden sm:inline">音效開</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 主遊戲觀察箱 -->
+        <main class="soft-card rounded-3xl p-2.5 sm:p-3.5">
+            <!-- 狀態進度條 -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-2.5 px-1">
+                <div class="bg-[#F8F5EE] border border-[#E5DEC9] rounded-xl px-3 py-1.5">
+                    <div class="flex justify-between text-xs text-[#6B675B] mb-1">
+                        <span>飽食度</span>
+                        <span id="hungerVal" class="font-medium text-[#4A633C]">65%</span>
+                    </div>
+                    <div class="w-full h-2 bg-[#E6DFD0] rounded-full overflow-hidden">
+                        <div id="hungerBar" class="h-full bg-[#8BB174] rounded-full transition-all duration-300" style="width: 65%"></div>
+                    </div>
+                </div>
+
+                <div class="bg-[#F8F5EE] border border-[#E5DEC9] rounded-xl px-3 py-1.5">
+                    <div class="flex justify-between text-xs text-[#6B675B] mb-1">
+                        <span id="growthLabel">升齡進度</span>
+                        <span id="growthVal" class="font-medium text-[#C28A3A]">0%</span>
+                    </div>
+                    <div class="w-full h-2 bg-[#E6DFD0] rounded-full overflow-hidden">
+                        <div id="growthBar" class="h-full bg-[#E0B05B] rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="col-span-2 sm:col-span-1 bg-[#F8F5EE] border border-[#E5DEC9] rounded-xl px-3 py-1.5 flex items-center justify-between text-xs text-[#6B675B]">
+                    <span>飼養箱狀態</span>
+                    <span id="cleanStatus" class="font-medium text-[#4A633C]">乾淨整潔</span>
+                </div>
+            </div>
+
+            <!-- 觀察箱畫布（明確 800x480 保底尺寸） -->
+            <div class="relative rounded-2xl overflow-hidden border border-[#CFC7B5] bg-[#EAE4D7]">
+                <canvas id="gameCanvas" width="800" height="480"></canvas>
+
+                <!-- 放飛完成橫幅（只有蝴蝶完全飛走後才顯示，內含「再養一隻菜蟲」按鈕） -->
+                <div id="releaseBanner" class="hidden absolute inset-0 flex items-center justify-center bg-[#2B3025]/28 backdrop-blur-[2px] p-4">
+                    <div class="bg-[#FAF6EE]/95 border border-[#D8D0BE] rounded-3xl px-6 py-5 max-w-sm w-full text-center shadow-xl">
+                        <div class="text-3xl mb-1">🌼🦋🌼</div>
+                        <h2 class="font-serif-tc text-lg sm:text-xl font-semibold text-[#36422F]">
+                            小紋白蝶飛向大自然囉！
+                        </h2>
+                        <p id="releaseSummaryText" class="text-xs sm:text-sm text-[#5B6052] mt-1.5 leading-relaxed">
+                            謝謝你細心照顧牠長大！
+                        </p>
+                        <button id="bannerRaiseBtn" type="button" class="tool-btn raise-btn mt-4 w-full rounded-full px-5 py-2.5 text-sm flex items-center justify-center gap-2">
+                            <span>🐛</span>
+                            <span>再養一隻菜蟲</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 固定顯示的觀察對話／提示框（永不空白） -->
+            <div class="mt-2.5 bg-[#FBF8F1] border border-[#E2D9C5] rounded-2xl px-4 py-2.5 flex items-start gap-2.5 shadow-inner">
+                <span id="promptEmoji" class="text-lg leading-none mt-0.5 select-none">🔍</span>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2 mb-0.5">
+                        <span id="promptTag" class="inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#E6EFE0] text-[#3F5931]">觀察小日記</span>
+                        <span id="promptActionText" class="text-xs font-medium text-[#8C6D3F]">準備中</span>
+                    </div>
+                    <p id="observationNote" class="text-xs sm:text-sm text-[#4F5448] leading-relaxed">
+                        剛孵化不久的 1 齡小菜蟲非常小，身體呈現半透明乳白淡黃色，頭殼相對較大且偏深褐色。
+                    </p>
+                </div>
+            </div>
+        </main>
+
+        <!-- 互動工具列（一般遊玩時不放「再養一隻菜蟲」按鈕） -->
+        <section class="soft-card rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
+            <button id="feedCabbageBtn" type="button" class="tool-btn rounded-xl px-3.5 py-2 text-xs sm:text-sm flex items-center gap-1.5">
+                <span>🥬</span>
+                <span>高麗菜葉</span>
+            </button>
+            <button id="feedBokChoyBtn" type="button" class="tool-btn rounded-xl px-3.5 py-2 text-xs sm:text-sm flex items-center gap-1.5">
+                <span>🌿</span>
+                <span>青江菜葉</span>
+            </button>
+            <button id="feedHoneyBtn" type="button" class="tool-btn hidden rounded-xl px-3.5 py-2 text-xs sm:text-sm flex items-center gap-1.5">
+                <span>🍯</span>
+                <span>餵蜂蜜水</span>
+            </button>
+            <button id="dryWingsBtn" type="button" class="tool-btn hidden rounded-xl px-3.5 py-2 text-xs sm:text-sm flex items-center gap-1.5">
+                <span id="dryWingsIcon">☀️</span>
+                <span id="dryWingsLabel">晾曬翅膀中…</span>
+            </button>
+            <button id="releaseBtn" type="button" class="tool-btn hidden rounded-xl px-3.5 py-2 text-xs sm:text-sm flex items-center gap-1.5 bg-[#EAF3E4] border-[#8AA678] text-[#2F4724]">
+                <span>🦋</span>
+                <span>放飛大自然</span>
+            </button>
+            <button id="cleanBtn" type="button" class="tool-btn rounded-xl px-3.5 py-2 text-xs sm:text-sm flex items-center gap-1.5">
+                <span>🧹</span>
+                <span>清理</span>
+            </button>
+            <button id="fastForwardBtn" type="button" class="tool-btn rounded-xl px-3.5 py-2 text-xs sm:text-sm flex items-center gap-1.5">
+                <span>⏩</span>
+                <span id="ffLabel">快轉觀察</span>
+            </button>
+        </section>
+
+        <!-- 底部一鍵「跳至階段」按鈕（完整 9 個生命階段） -->
+        <section class="soft-card rounded-2xl p-3 sm:p-4">
+            <div class="text-xs text-[#6E6A5E] mb-2 text-center sm:text-left font-medium tracking-wide">
+                跳至階段（點選可直接觀察各時期變化）：
+            </div>
+            <div id="stageJumpContainer" class="flex flex-wrap justify-center sm:justify-start gap-1.5 sm:gap-2">
+                <!-- 由 JavaScript 動態產生 9 個按鈕 -->
+            </div>
+        </section>
+    </div>
+
+    <!-- 觀察圖鑑彈窗 -->
+    <div id="guideModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#2B2E26]/45 backdrop-blur-sm p-4">
+        <div class="bg-[#FAF6EE] border border-[#D8D0BE] rounded-3xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-6 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-[#E5DEC9] pb-3 mb-4">
+                <h2 class="font-serif-tc text-xl font-semibold text-[#36422F]">紋白蝶的一生・觀察圖鑑</h2>
+                <button id="closeGuideBtn" type="button" class="tool-btn rounded-full w-8 h-8 flex items-center justify-center text-sm">✕</button>
+            </div>
+            <div id="guideContent" class="space-y-3 text-sm text-[#4C5045] leading-relaxed">
+                <!-- 由 JavaScript 填入 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // =================================================================
+            // 1. 生命階段定義（完整 9 階段）
+            // =================================================================
+            const STAGES = [
+                {
+                    id: 0,
+                    label: '1齡',
+                    fullName: '1 齡幼蟲',
+                    size: '約 2 mm',
+                    note: '剛孵化不久的小菜蟲非常小，身體是半透明的乳白淡米黃色，頭殼相對較大且偏深褐色。吃下葉子後，胃部會隱約透出淡綠！',
+                    palette: { top: '#F7F1D8', mid: '#ECE4C2', bot: '#D7CEAB', head: '#7A593C', headStroke: '#4D3624', stroke: '#A89F7F', fuzz: 'rgba(255,252,240,0.65)', stripe: null }
+                },
+                {
+                    id: 1,
+                    label: '2齡',
+                    fullName: '2 齡幼蟲',
+                    size: '約 5 mm',
+                    note: '蛻皮長大成 2 齡，體色轉為淡乳白偏灰綠，頭殼變成淺黃綠色，身體表面開始出現細短的白色絨毛。',
+                    palette: { top: '#E4ECD2', mid: '#D1DEC0', bot: '#B7C6A2', head: '#B4C998', headStroke: '#7B8F65', stroke: '#879873', fuzz: 'rgba(250,255,244,0.7)', stripe: 'rgba(245,235,150,0.32)' }
+                },
+                {
+                    id: 2,
+                    label: '3齡',
+                    fullName: '3 齡幼蟲',
+                    size: '約 10 mm',
+                    note: '隨著吃進更多葉綠素，體色轉為清新的嫩黃綠，背部出現淡淡的細黃中線，側面也能隱約看見氣孔小點。',
+                    palette: { top: '#CBE09F', mid: '#AECB7B', bot: '#8EAD5B', head: '#96B56A', headStroke: '#668245', stroke: '#698447', fuzz: 'rgba(246,255,235,0.72)', stripe: 'rgba(248,236,132,0.58)' }
+                },
+                {
+                    id: 3,
+                    label: '4齡',
+                    fullName: '4 齡幼蟲',
+                    size: '約 18 mm',
+                    note: '食量明顯變大了！身體呈現柔和的翠綠色，絨毛感更明顯，爬行時 3 對胸足與 4 對腹足＋尾足的律動非常好觀察。',
+                    palette: { top: '#A2CD79', mid: '#7FB459', bot: '#5E913F', head: '#73A252', headStroke: '#4C7232', stroke: '#4D7234', fuzz: 'rgba(240,255,228,0.75)', stripe: 'rgba(248,232,120,0.78)' }
+                },
+                {
+                    id: 4,
+                    label: '5齡終齡',
+                    fullName: '5 齡終齡幼蟲',
+                    size: '約 30 mm',
+                    note: '成為飽滿的深翠綠絨毛大肉蟲，背上的細黃中線與兩側氣孔都非常清楚，這是準備化蛹前食量最大的時期。',
+                    palette: { top: '#80B65E', mid: '#5B9640', bot: '#40742B', head: '#568B3D', headStroke: '#355B24', stroke: '#365D25', fuzz: 'rgba(235,252,222,0.8)', stripe: 'rgba(250,232,112,0.92)' }
+                },
+                {
+                    id: 5,
+                    label: '前蛹期',
+                    fullName: '前蛹期',
+                    size: '約 22 mm',
+                    note: '吃飽後排空腸道裡的葉渣，身體褪成霧感的灰白綠色，爬上樹枝吐絲做出小腰帶固定自己，安靜準備化蛹。',
+                    palette: { top: '#E2E9DA', mid: '#C8D5BD', bot: '#ABB9A0', head: '#B9C7AD', headStroke: '#7B8A70', stroke: '#849378', fuzz: 'rgba(250,253,246,0.68)', stripe: 'rgba(242,238,185,0.45)' }
+                },
+                {
+                    id: 6,
+                    label: '蛹期',
+                    fullName: '蛹期（帶蛹）',
+                    size: '約 18 mm',
+                    note: '順利脫下最後一層幼蟲皮，化成一顆稜角分明的翠綠帶蛹，安靜地在樹枝上進行神奇的變態。',
+                    palette: null
+                },
+                {
+                    id: 7,
+                    label: '後蛹期',
+                    fullName: '後蛹期（即將羽化）',
+                    size: '約 18 mm',
+                    note: '快要破蛹而出囉！半透明的蛹殼裡已經可以隱約透出白色的翅膀、翅尖的黑斑與觸角輪廓。',
+                    palette: null
+                },
+                {
+                    id: 8,
+                    label: '成蟲',
+                    fullName: '成蟲（紋白蝶）',
+                    size: '展翅約 5 cm',
+                    note: '羽化成功！現在完整展開左右四片翅膀，方便仔細觀察翅脈、炭黑翅尖與公母黑點差異喔。',
+                    palette: null
+                }
+            ];
+
+            // =================================================================
+            // 2. DOM 元素參照
+            // =================================================================
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+
+            const stageNameText = document.getElementById('stageNameText');
+            const stageSizeText = document.getElementById('stageSizeText');
+            const raisedCountText = document.getElementById('raisedCountText');
+            const observationNote = document.getElementById('observationNote');
+            const promptEmoji = document.getElementById('promptEmoji');
+            const promptActionText = document.getElementById('promptActionText');
+
+            const hungerVal = document.getElementById('hungerVal');
+            const hungerBar = document.getElementById('hungerBar');
+            const growthLabel = document.getElementById('growthLabel');
+            const growthVal = document.getElementById('growthVal');
+            const growthBar = document.getElementById('growthBar');
+            const cleanStatus = document.getElementById('cleanStatus');
+
+            const releaseBanner = document.getElementById('releaseBanner');
+            const releaseSummaryText = document.getElementById('releaseSummaryText');
+            const bannerRaiseBtn = document.getElementById('bannerRaiseBtn');
+
+            const feedCabbageBtn = document.getElementById('feedCabbageBtn');
+            const feedBokChoyBtn = document.getElementById('feedBokChoyBtn');
+            const feedHoneyBtn = document.getElementById('feedHoneyBtn');
+            const dryWingsBtn = document.getElementById('dryWingsBtn');
+            const dryWingsIcon = document.getElementById('dryWingsIcon');
+            const dryWingsLabel = document.getElementById('dryWingsLabel');
+            const releaseBtn = document.getElementById('releaseBtn');
+            const cleanBtn = document.getElementById('cleanBtn');
+            const fastForwardBtn = document.getElementById('fastForwardBtn');
+            const ffLabel = document.getElementById('ffLabel');
+            const soundBtn = document.getElementById('soundBtn');
+            const soundIcon = document.getElementById('soundIcon');
+            const soundLabel = document.getElementById('soundLabel');
+            const guideBtn = document.getElementById('guideBtn');
+            const closeGuideBtn = document.getElementById('closeGuideBtn');
+            const guideModal = document.getElementById('guideModal');
+            const guideContent = document.getElementById('guideContent');
+            const stageJumpContainer = document.getElementById('stageJumpContainer');
+
+            const W = 800;
+            const H = 480;
+            const BOX = { x: 42, y: 34, w: 716, h: 400 };
+            const FLOOR_Y = BOX.y + BOX.h - 46;
+
+            // =================================================================
+            // 3. Web Audio API 輕柔音效合成器
+            // =================================================================
+            const Sound = {
+                ctx: null,
+                enabled: true,
+                init() {
+                    try {
+                        if (!this.ctx) {
+                            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                            if (AudioCtx) this.ctx = new AudioCtx();
+                        }
+                        if (this.ctx && this.ctx.state === 'suspended') {
+                            this.ctx.resume().catch(() => {});
+                        }
+                    } catch (e) {}
+                },
+                playTone(freq, duration = 0.14, volume = 0.06, type = 'sine') {
+                    if (!this.enabled || !this.ctx) return;
+                    try {
+                        const now = this.ctx.currentTime;
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = type;
+                        osc.frequency.setValueAtTime(freq, now);
+                        gain.gain.setValueAtTime(0.0001, now);
+                        gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + duration + 0.02);
+                    } catch (e) {}
+                },
+                leafDrop() { this.playTone(440, 0.12, 0.05, 'triangle'); },
+                clean() { this.playTone(660, 0.11, 0.04, 'sine'); this.playTone(880, 0.16, 0.035, 'sine'); },
+                stageUp() {
+                    this.playTone(523.25, 0.18, 0.05, 'sine');
+                    setTimeout(() => this.playTone(659.25, 0.22, 0.05, 'sine'), 110);
+                    setTimeout(() => this.playTone(783.99, 0.3, 0.05, 'sine'), 220);
+                },
+                sip() { this.playTone(587.33, 0.15, 0.04, 'sine'); }
+            };
+
+            // =================================================================
+            // 4. 遊戲狀態、幼蟲與成蟲物件（唯一宣告）
+            // =================================================================
+            const state = {
+                stage: 0,
+                hunger: 65,
+                growth: 0,
+                fastForward: false,
+                elapsed: 0,
+                moltTimer: 0,
+                lastPoopTime: 0,
+                noLeafTimer: 0,
+                overrideMsg: '',
+                overrideAction: '',
+                overrideEmoji: '🔍',
+                overrideTimer: 0,
+                releasing: false,
+                released: false,
+                releaseBannerShown: false,
+                raisedCount: 0,
+                butterflyGender: Math.random() < 0.5 ? 'male' : 'female',
+                feedingHoneyTimer: 0,
+                dryingWings: false,
+                wingsDry: false,
+                restingOnTwig: false,
+                dryingTimer: 0,
+                dryingDuration: 6.5,
+                wingExpandProgress: 1.0
+            };
+
+            const worm = {
+                x: 270,
+                y: FLOOR_Y - 4,
+                dir: 1,
+                eating: false,
+                turnCooldown: 0
+            };
+
+            const butterfly = {
+                x: BOX.x + BOX.w - 122,
+                y: 228,
+                vx: 30,
+                vy: -12,
+                wingPhase: 0,
+                scale: 1.0
+            };
+
+            let leaves = [];
+            let poops = [];
+            let sparkles = [];
+
+            function resetDefaultLeaf() {
+                leaves = [{
+                    x: 475,
+                    y: FLOOR_Y + 6,
+                    type: 'cabbage',
+                    hp: 100,
+                    maxHp: 100,
+                    bites: []
+                }];
+                state.noLeafTimer = 0;
+            }
+
+            function spawnSparkles(x, y, count = 10) {
+                for (let i = 0; i < count; i++) {
+                    const ang = Math.random() * Math.PI * 2;
+                    const spd = 25 + Math.random() * 65;
+                    sparkles.push({
+                        x,
+                        y,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd - 20,
+                        alpha: 1,
+                        r: 2 + Math.random() * 2.8
+                    });
+                }
+            }
+
+            // =================================================================
+            // 5. 互動操作函式
+            // =================================================================
+            function addLeaf(type) {
+                Sound.init();
+                if (state.stage >= 5) {
+                    setPromptOverride('🧵', '現在不吃葉子囉', '進入前蛹期／蛹期後小菜蟲就不進食了，讓我們安靜陪牠準備羽化吧。', 2.8);
+                    return;
+                }
+                if (leaves.length >= 2) leaves.shift();
+                const lx = 435 + (Math.random() - 0.5) * 145;
+                leaves.push({
+                    x: Math.max(BOX.x + 110, Math.min(BOX.x + BOX.w - 170, lx)),
+                    y: FLOOR_Y + 6,
+                    type,
+                    hp: 100,
+                    maxHp: 100,
+                    bites: []
+                });
+                state.noLeafTimer = 0;
+                Sound.leafDrop();
+                const leafName = type === 'cabbage' ? '高麗菜葉' : '青江菜葉';
+                setPromptOverride('🥬', `放入${leafName}`, `放了一片新鮮的${leafName}！小菜蟲聞到味道正在慢慢爬過去喔。`, 2.6);
+                updateUI();
+            }
+
+            function cleanPoops() {
+                Sound.init();
+                if (poops.length === 0) {
+                    setPromptOverride('✨', '已經很乾淨囉', '目前飼養箱裡的廚房紙巾乾乾淨淨的！', 2.0);
+                    return;
+                }
+                poops = [];
+                Sound.clean();
+                setPromptOverride('🧹', '清理完成', '把便便打掃乾淨囉！紙巾煥然一新，小菜蟲住得更舒服了。', 2.4);
+                updateUI();
+            }
+
+            function startInitialDrying() {
+                state.feedingHoneyTimer = 0;
+                state.dryingWings = true;
+                state.wingsDry = false;
+                state.restingOnTwig = false;
+                state.dryingTimer = 0;
+                state.dryingDuration = 6.5;
+                state.wingExpandProgress = 0.0;
+                butterfly.wingPhase = 0;
+                butterfly.scale = 1.0;
+
+                const gText = state.butterflyGender === 'male' ? '雄蝶（前翅各 1 黑點）' : '雌蝶（前翅各 2 黑點）';
+                setPromptOverride(
+                    '☀️',
+                    '剛羽化・晾曬翅膀中',
+                    `羽化成功！誕生了一隻${gText}！牠正停在樹枝上，借著暖暖的陽光慢慢撐開並晾乾翅膀。`,
+                    4.5
+                );
+                updateUI();
+            }
+
+            function raiseAnotherCaterpillar() {
+                Sound.init();
+                Sound.stageUp();
+
+                state.stage = 0;
+                state.hunger = 65;
+                state.growth = 0;
+                state.moltTimer = 0;
+                state.lastPoopTime = state.elapsed;
+                state.noLeafTimer = 0;
+                state.releasing = false;
+                state.released = false;
+                state.releaseBannerShown = false;
+                state.feedingHoneyTimer = 0;
+                state.dryingWings = false;
+                state.wingsDry = false;
+                state.restingOnTwig = false;
+                state.dryingTimer = 0;
+                state.wingExpandProgress = 1.0;
+                state.butterflyGender = Math.random() < 0.5 ? 'male' : 'female';
+
+                butterfly.scale = 1.0;
+                worm.x = 270;
+                worm.y = FLOOR_Y - 4;
+                worm.dir = 1;
+                worm.eating = false;
+                worm.turnCooldown = 0;
+
+                poops = [];
+                sparkles = [];
+                resetDefaultLeaf();
+
+                releaseBanner.classList.add('hidden');
+                spawnSparkles(worm.x, worm.y - 12, 14);
+                setPromptOverride(
+                    '🌱',
+                    '歡迎新寶寶',
+                    '新的一隻紋白蝶寶寶來了！這次是小小的 1 齡幼蟲，放片菜葉給牠吃吧。',
+                    4.2
+                );
+                updateUI();
+            }
+
+            function jumpToStage(stageId) {
+                state.stage = Math.max(0, Math.min(8, stageId));
+                state.growth = 0;
+                state.moltTimer = 0;
+                state.noLeafTimer = 0;
+                state.releasing = false;
+                state.released = false;
+                state.releaseBannerShown = false;
+                state.feedingHoneyTimer = 0;
+                state.dryingWings = false;
+                state.wingsDry = false;
+                state.restingOnTwig = false;
+                state.dryingTimer = 0;
+                state.wingExpandProgress = 1.0;
+                butterfly.scale = 1.0;
+                worm.eating = false;
+                worm.turnCooldown = 0;
+                releaseBanner.classList.add('hidden');
+
+                if (state.stage <= 4) {
+                    state.hunger = Math.max(55, state.hunger);
+                    worm.x = Math.min(Math.max(worm.x, BOX.x + 120), BOX.x + BOX.w - 190);
+                    if (leaves.length === 0) resetDefaultLeaf();
+                    Sound.leafDrop();
+                    setPromptOverride('🔎', `切換至 ${STAGES[state.stage].fullName}`, STAGES[state.stage].note, 3.0);
+                } else if (state.stage === 8) {
+                    butterfly.x = BOX.x + BOX.w - 122;
+                    butterfly.y = 228;
+                    butterfly.vx = 30;
+                    butterfly.vy = -12;
+                    state.butterflyGender = Math.random() < 0.5 ? 'male' : 'female';
+                    spawnSparkles(butterfly.x, butterfly.y, 18);
+                    startInitialDrying();
+                    return;
+                } else {
+                    Sound.stageUp();
+                    setPromptOverride('🔎', `切換至 ${STAGES[state.stage].fullName}`, STAGES[state.stage].note, 3.0);
+                }
+                updateUI();
+            }
+
+            // =================================================================
+            // 6. 提示對話框與 UI 更新
+            // =================================================================
+            function setPromptOverride(emoji, actionLabel, message, duration = 2.8) {
+                state.overrideEmoji = emoji;
+                state.overrideAction = actionLabel;
+                state.overrideMsg = message;
+                state.overrideTimer = duration;
+                renderPromptBox();
+            }
+
+            function renderPromptBox() {
+                const st = STAGES[state.stage];
+
+                if (state.overrideTimer > 0 && state.overrideMsg) {
+                    promptEmoji.textContent = state.overrideEmoji;
+                    promptActionText.textContent = state.overrideAction;
+                    observationNote.textContent = state.overrideMsg;
+                    return;
+                }
+
+                if (poops.length >= 6) {
+                    promptEmoji.textContent = '🧹';
+                    promptActionText.textContent = '箱子有點髒囉';
+                    observationNote.textContent = '紙巾上的便便越積越多，箱子有點臭臭的囉～點「清理」或直接點便便幫小菜蟲打掃一下吧！（現實中太髒容易發霉，但這裡小菜蟲會安全等你清理喔）';
+                    return;
+                }
+
+                if (state.stage <= 4) {
+                    if (state.moltTimer > 0) {
+                        promptEmoji.textContent = '✨';
+                        promptActionText.textContent = '蛻皮長大中';
+                        observationNote.textContent = `哇！小菜蟲正在蛻掉舊皮，準備長成更飽滿的 ${st.fullName}（${st.size}）囉！`;
+                    } else if (worm.eating) {
+                        promptEmoji.textContent = '😋';
+                        promptActionText.textContent = '正在啃食葉片';
+                        observationNote.textContent = `卡滋卡滋～${st.fullName}正大口吃著菜葉！${st.note}`;
+                    } else if (leaves.length === 0) {
+                        promptEmoji.textContent = '🥬';
+                        promptActionText.textContent = '肚子餓囉・找葉子中';
+                        observationNote.textContent = '箱子裡的葉子吃光光啦！小菜蟲頭頂冒出「🥬」泡泡，正在找葉子吃～快點下面的「高麗菜葉」或「青江菜葉」補充新鮮食物吧。';
+                    } else {
+                        promptEmoji.textContent = '🐛';
+                        promptActionText.textContent = '慢慢爬行探索中';
+                        observationNote.textContent = st.note;
+                    }
+                } else if (state.stage === 5) {
+                    promptEmoji.textContent = '🧵';
+                    promptActionText.textContent = '吐絲固定準備化蛹';
+                    observationNote.textContent = st.note;
+                } else if (state.stage === 6) {
+                    promptEmoji.textContent = '🌿';
+                    promptActionText.textContent = '安靜變態中';
+                    observationNote.textContent = st.note;
+                } else if (state.stage === 7) {
+                    promptEmoji.textContent = '👀';
+                    promptActionText.textContent = '即將破蛹而出';
+                    observationNote.textContent = st.note;
+                } else {
+                    const genderTip = state.butterflyGender === 'male'
+                        ? '這隻是「雄蝶」，左右前翅各有一顆黑斑（1 點＋1 點），翅色偏潔白。'
+                        : '這隻是「雌蝶」，左右前翅各有兩顆黑斑（2 點＋2 點），翅面略帶柔和奶黃。';
+
+                    if (state.releasing) {
+                        promptEmoji.textContent = '🌼';
+                        promptActionText.textContent = '正在飛向大自然…';
+                        observationNote.textContent = `再見囉，小紋白蝶！牠正揮動雙翅飛向天空，等牠飛出畫面就可以再迎接下一隻菜蟲寶寶。${genderTip}`;
+                    } else if (state.released) {
+                        promptEmoji.textContent = '🌼';
+                        promptActionText.textContent = '已飛向大自然';
+                        observationNote.textContent = `小紋白蝶已經平安飛往陽光與花叢囉！點擊「再養一隻菜蟲」即可重新開始。${genderTip}`;
+                    } else if (state.dryingWings) {
+                        promptEmoji.textContent = '☀️';
+                        promptActionText.textContent = '晾曬翅膀中';
+                        observationNote.textContent = `剛羽化的紋白蝶會停在樹枝上，在暖暖陽光下慢慢把皺皺的翅膀撐開、輕輕開合晾乾，等完全硬挺後就能自由飛舞囉！（${genderTip}）`;
+                    } else if (state.restingOnTwig) {
+                        promptEmoji.textContent = '🍃';
+                        promptActionText.textContent = '在樹枝上休息中';
+                        observationNote.textContent = `翅膀已經完全乾爽硬挺囉！牠現在停在樹枝上悠閒地開合雙翅曬太陽，想看牠飛舞可以點「飛起來」。${genderTip}`;
+                    } else if (state.feedingHoneyTimer > 0) {
+                        promptEmoji.textContent = '🍯';
+                        promptActionText.textContent = '正在吸食蜂蜜水';
+                        observationNote.textContent = `紋白蝶展開雙翅、伸出細長捲捲的口器吸吮蜂蜜水～ ${genderTip}`;
+                    } else {
+                        promptEmoji.textContent = '🦋';
+                        promptActionText.textContent = '展翅飛舞中';
+                        observationNote.textContent = `翅膀已經晾乾囉！完整展開左右四片翅膀自由飛舞，現在可以餵蜂蜜水、讓牠「休息一下」，或點「放飛大自然」。${genderTip}`;
+                    }
+                }
+            }
+
+            function buildStageChips() {
+                stageJumpContainer.innerHTML = '';
+                STAGES.forEach((st) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.textContent = st.label;
+                    btn.className = 'stage-chip rounded-full px-3 py-1 text-xs sm:text-sm';
+                    btn.dataset.stage = String(st.id);
+                    btn.addEventListener('click', () => {
+                        Sound.init();
+                        jumpToStage(st.id);
+                    });
+                    stageJumpContainer.appendChild(btn);
+                });
+            }
+
+            function buildGuideModal() {
+                guideContent.innerHTML = STAGES.map((st) => `
+                    <div class="bg-[#F3EDE0] border border-[#E3DAC6] rounded-xl p-3">
+                        <div class="flex items-baseline justify-between mb-1">
+                            <strong class="text-[#3A4A31]">${st.fullName}</strong>
+                            <span class="text-xs text-[#7B7668]">${st.size}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-[#575A4F]">${st.note}</p>
+                    </div>
+                `).join('') + `
+                    <div class="bg-[#EAF2E4] border border-[#C6D8BA] rounded-xl p-3">
+                        <strong class="text-[#2F4724]">🦋 辨別紋白蝶公母小秘訣</strong>
+                        <p class="text-xs sm:text-sm text-[#425737] mt-1">
+                            展開雙翅從背面看最清楚：<strong>雄蝶</strong>左右前翅各有 <strong>1 顆黑點</strong>，翅色較白；<strong>雌蝶</strong>左右前翅各有 <strong>2 顆黑點</strong>，底色略帶淡淡奶黃。
+                        </p>
+                    </div>
+                `;
+            }
+
+            function updateUI() {
+                const st = STAGES[state.stage];
+                stageNameText.textContent = st.fullName;
+                stageSizeText.textContent = `(${st.size})`;
+                raisedCountText.textContent = String(state.raisedCount);
+
+                const hPct = Math.round(Math.max(0, Math.min(100, state.hunger)));
+                hungerVal.textContent = `${hPct}%`;
+                hungerBar.style.width = `${hPct}%`;
+
+                const gPct = Math.round(Math.max(0, Math.min(100, state.growth)));
+                growthLabel.textContent = state.stage <= 4 ? '升齡進度' : (state.stage < 8 ? '變態進度' : '羽化完成');
+                growthVal.textContent = state.stage === 8 ? '100%' : `${gPct}%`;
+                growthBar.style.width = state.stage === 8 ? '100%' : `${gPct}%`;
+
+                if (poops.length === 0) {
+                    cleanStatus.textContent = '乾淨整潔';
+                    cleanStatus.className = 'font-medium text-[#4A633C]';
+                } else if (poops.length >= 6) {
+                    cleanStatus.textContent = `有點髒囉（${poops.length} 顆便便）`;
+                    cleanStatus.className = 'font-medium text-[#B35C37]';
+                } else {
+                    cleanStatus.textContent = `有 ${poops.length} 顆便便`;
+                    cleanStatus.className = 'font-medium text-[#9A6B32]';
+                }
+
+                const isAdult = state.stage === 8;
+                const isReleasing = state.releasing;
+                feedCabbageBtn.classList.toggle('hidden', isAdult);
+                feedBokChoyBtn.classList.toggle('hidden', isAdult);
+                feedHoneyBtn.classList.toggle('hidden', !isAdult || state.released);
+                dryWingsBtn.classList.toggle('hidden', !isAdult || state.released);
+                releaseBtn.classList.toggle('hidden', !isAdult || state.released);
+
+                if (isAdult && !state.released) {
+                    if (isReleasing) {
+                        dryWingsIcon.textContent = '🌼';
+                        dryWingsLabel.textContent = '飛向大自然…';
+                        dryWingsBtn.disabled = true;
+                        dryWingsBtn.classList.remove('active');
+                    } else if (!state.wingsDry) {
+                        dryWingsIcon.textContent = '☀️';
+                        dryWingsLabel.textContent = '晾曬翅膀中…';
+                        dryWingsBtn.disabled = true;
+                        dryWingsBtn.classList.add('active');
+                    } else if (state.restingOnTwig) {
+                        dryWingsIcon.textContent = '🦋';
+                        dryWingsLabel.textContent = '飛起來';
+                        dryWingsBtn.disabled = false;
+                        dryWingsBtn.classList.add('active');
+                    } else {
+                        dryWingsIcon.textContent = '🍃';
+                        dryWingsLabel.textContent = '休息一下';
+                        dryWingsBtn.disabled = false;
+                        dryWingsBtn.classList.remove('active');
+                    }
+                } else {
+                    dryWingsBtn.disabled = false;
+                    dryWingsBtn.classList.remove('active');
+                }
+
+                releaseBtn.disabled = isReleasing;
+                feedHoneyBtn.disabled = isReleasing;
+                cleanBtn.disabled = isReleasing;
+                fastForwardBtn.disabled = isReleasing;
+                feedCabbageBtn.disabled = state.stage >= 5 || isReleasing;
+                feedBokChoyBtn.disabled = state.stage >= 5 || isReleasing;
+
+                const chips = stageJumpContainer.querySelectorAll('.stage-chip');
+                chips.forEach((chip) => {
+                    chip.classList.toggle('active', Number(chip.dataset.stage) === state.stage);
+                });
+
+                renderPromptBox();
+            }
+
+            // =================================================================
+            // 7. 按鈕事件綁定（唯一綁定，無重複）
+            // =================================================================
+            feedCabbageBtn.addEventListener('click', () => addLeaf('cabbage'));
+            feedBokChoyBtn.addEventListener('click', () => addLeaf('bokchoy'));
+            cleanBtn.addEventListener('click', cleanPoops);
+            bannerRaiseBtn.addEventListener('click', raiseAnotherCaterpillar);
+
+            fastForwardBtn.addEventListener('click', () => {
+                Sound.init();
+                state.fastForward = !state.fastForward;
+                fastForwardBtn.classList.toggle('active', state.fastForward);
+                ffLabel.textContent = state.fastForward ? '快轉中 ×4' : '快轉觀察';
+                setPromptOverride(
+                    '⏩',
+                    state.fastForward ? '開啟 4 倍速快轉' : '恢復正常速度',
+                    state.fastForward
+                        ? '已開啟 4 倍速快轉觀察！可以更快看見菜蟲長大、前蛹、蛹期與羽化的過程。'
+                        : '已恢復正常觀察速度，慢慢欣賞小菜蟲的一舉一動吧。',
+                    2.2
+                );
+            });
+
+            soundBtn.addEventListener('click', () => {
+                Sound.enabled = !Sound.enabled;
+                if (Sound.enabled) Sound.init();
+                soundIcon.textContent = Sound.enabled ? '🔊' : '🔇';
+                soundLabel.textContent = Sound.enabled ? '音效開' : '已靜音';
+            });
+
+            feedHoneyBtn.addEventListener('click', () => {
+                if (state.stage !== 8 || state.releasing || state.released) return;
+                Sound.init();
+                Sound.sip();
+                state.dryingWings = false;
+                state.restingOnTwig = false;
+                state.wingExpandProgress = 1.0;
+                state.feedingHoneyTimer = 4.0;
+                setPromptOverride('🍯', '餵食蜂蜜水', '紋白蝶飛到小碟子旁，展開雙翅並伸出捲捲口器吸吮甜甜的蜂蜜水！', 4.0);
+                spawnSparkles(W / 2 - 48, FLOOR_Y - 12, 12);
+                updateUI();
+            });
+
+            dryWingsBtn.addEventListener('click', () => {
+                if (state.stage !== 8 || state.releasing || state.released || !state.wingsDry) return;
+                Sound.init();
+                if (state.restingOnTwig) {
+                    state.restingOnTwig = false;
+                    Sound.sip();
+                    butterfly.vx = (Math.random() < 0.5 ? -1 : 1) * 32;
+                    butterfly.vy = -16;
+                    setPromptOverride('🦋', '展翅飛起來囉', '小紋白蝶輕輕振翅離開樹枝，在飼養箱裡自由飛舞！', 3.0);
+                } else {
+                    state.feedingHoneyTimer = 0;
+                    state.restingOnTwig = true;
+                    Sound.sip();
+                    setPromptOverride('🍃', '停在樹枝上休息', '小紋白蝶輕輕飛回樹枝上停棲，完全展開雙翅曬太陽休息一下～', 3.5);
+                    spawnSparkles(BOX.x + BOX.w - 122, 224, 8);
+                }
+                updateUI();
+            });
+
+            releaseBtn.addEventListener('click', () => {
+                if (state.stage !== 8 || state.releasing || state.released) return;
+                Sound.init();
+                Sound.stageUp();
+                state.releasing = true;
+                state.dryingWings = false;
+                state.restingOnTwig = false;
+                state.feedingHoneyTimer = 0;
+                state.wingExpandProgress = 1.0;
+                butterfly.vx = 22;
+                butterfly.vy = -26;
+                butterfly.scale = 1.0;
+                state.releaseBannerShown = false;
+                releaseBanner.classList.add('hidden');
+                spawnSparkles(butterfly.x, butterfly.y, 26);
+                setPromptOverride('🌼', '放飛大自然', '再見囉，小紋白蝶！牠正朝著溫暖的陽光與花叢飛去～等牠飛走後，就可以迎接下一隻菜蟲寶寶囉！', 6.0);
+                updateUI();
+            });
+
+            guideBtn.addEventListener('click', () => {
+                guideModal.classList.remove('hidden');
+                guideModal.classList.add('flex');
+            });
+            closeGuideBtn.addEventListener('click', () => {
+                guideModal.classList.add('hidden');
+                guideModal.classList.remove('flex');
+            });
+            guideModal.addEventListener('click', (e) => {
+                if (e.target === guideModal) {
+                    guideModal.classList.add('hidden');
+                    guideModal.classList.remove('flex');
+                }
+            });
+
+            canvas.addEventListener('click', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const cx = (e.clientX - rect.left) * (W / rect.width);
+                const cy = (e.clientY - rect.top) * (H / rect.height);
+                for (let i = poops.length - 1; i >= 0; i--) {
+                    const p = poops[i];
+                    const dx = cx - p.x;
+                    const dy = cy - p.y;
+                    if (dx * dx + dy * dy < 24 * 24) {
+                        Sound.init();
+                        Sound.clean();
+                        poops.splice(i, 1);
+                        spawnSparkles(p.x, p.y, 5);
+                        setPromptOverride('🧹', '點選清理', '清掉了一顆深綠色便便！', 1.6);
+                        updateUI();
+                        return;
+                    }
+                }
+            });
+
+            // =================================================================
+            // 8. 模擬更新邏輯（保留 4 秒轉向冷卻與原本進食速度）
+            // =================================================================
+            function update(rawDt) {
+                const speedMult = state.fastForward ? 4 : 1;
+                const dt = rawDt * speedMult;
+                state.elapsed += rawDt;
+
+                if (state.overrideTimer > 0) {
+                    state.overrideTimer = Math.max(0, state.overrideTimer - rawDt);
+                }
+
+                for (let i = sparkles.length - 1; i >= 0; i--) {
+                    const sp = sparkles[i];
+                    sp.x += sp.vx * rawDt;
+                    sp.y += sp.vy * rawDt;
+                    sp.alpha -= rawDt * 1.1;
+                    if (sp.alpha <= 0) sparkles.splice(i, 1);
+                }
+
+                // --- 幼蟲期（1～5 齡） ---
+                if (state.stage <= 4) {
+                    if (state.moltTimer > 0) {
+                        state.moltTimer = Math.max(0, state.moltTimer - rawDt);
+                        return;
+                    }
+
+                    if (leaves.length === 0) {
+                        state.noLeafTimer += rawDt;
+                    } else {
+                        state.noLeafTimer = 0;
+                    }
+
+                    if (worm.turnCooldown > 0) {
+                        worm.turnCooldown = Math.max(0, worm.turnCooldown - rawDt);
+                    }
+
+                    state.hunger = Math.max(0, state.hunger - dt * 0.85);
+
+                    let targetLeaf = null;
+                    let bestDist = Infinity;
+                    for (const lf of leaves) {
+                        const d = Math.abs(lf.x - worm.x);
+                        if (d < bestDist) {
+                            bestDist = d;
+                            targetLeaf = lf;
+                        }
+                    }
+
+                    if (targetLeaf && state.hunger < 99) {
+                        const dist = targetLeaf.x - worm.x;
+                        if (Math.abs(dist) > 46) {
+                            worm.eating = false;
+                            const desiredDir = dist > 0 ? 1 : -1;
+                            if (desiredDir !== worm.dir && worm.turnCooldown <= 0) {
+                                worm.dir = desiredDir;
+                                worm.turnCooldown = 4.0;
+                            }
+                            worm.x += worm.dir * (18 + state.stage * 2) * dt;
+                        } else {
+                            worm.eating = true;
+                            const desiredDir = dist >= 0 ? 1 : -1;
+                            if (desiredDir !== worm.dir && worm.turnCooldown <= 0 && Math.abs(dist) > 18) {
+                                worm.dir = desiredDir;
+                                worm.turnCooldown = 4.0;
+                            }
+
+                            const eatRate = 10 * dt;
+                            targetLeaf.hp -= eatRate;
+                            state.hunger = Math.min(100, state.hunger + eatRate * 1.2);
+                            state.growth += eatRate * (state.stage === 0 ? 1.0 : 0.72);
+
+                            if (Math.random() < dt * 2.2 && targetLeaf.bites.length < 12) {
+                                targetLeaf.bites.push({
+                                    ox: (Math.random() - 0.5) * 95,
+                                    oy: (Math.random() - 0.5) * 34,
+                                    r: 9 + Math.random() * 7
+                                });
+                            }
+
+                            if (state.elapsed - state.lastPoopTime > (state.fastForward ? 2.5 : 8.5) && poops.length < 10) {
+                                state.lastPoopTime = state.elapsed;
+                                poops.push({
+                                    x: worm.x - worm.dir * (42 + state.stage * 6),
+                                    y: FLOOR_Y + 14 + (Math.random() - 0.5) * 8,
+                                    r: 3.6 + state.stage * 0.75
+                                });
+                            }
+
+                            if (targetLeaf.hp <= 0) {
+                                leaves = leaves.filter((l) => l !== targetLeaf);
+                                worm.eating = false;
+                            }
+                        }
+                    } else {
+                        worm.eating = false;
+                        worm.x += worm.dir * 9 * dt;
+                        if (worm.x < BOX.x + 115 && worm.dir === -1 && worm.turnCooldown <= 0) {
+                            worm.dir = 1;
+                            worm.turnCooldown = 4.0;
+                        }
+                        if (worm.x > BOX.x + BOX.w - 175 && worm.dir === 1 && worm.turnCooldown <= 0) {
+                            worm.dir = -1;
+                            worm.turnCooldown = 4.0;
+                        }
+                    }
+
+                    if (state.growth >= 100) {
+                        state.growth = 0;
+                        if (state.stage < 4) {
+                            state.stage += 1;
+                            state.moltTimer = 1.4;
+                            Sound.stageUp();
+                            setPromptOverride('🎉', '蛻皮長大', `太棒了！小菜蟲順利蛻皮，進入「${STAGES[state.stage].fullName}」（${STAGES[state.stage].size}）。`, 3.2);
+                            spawnSparkles(worm.x, worm.y - 12, 12);
+                        } else {
+                            state.stage = 5;
+                            Sound.stageUp();
+                            setPromptOverride('🧵', '準備化蛹', '5 齡終齡吃飽囉！小菜蟲爬上樹枝吐絲帶固定身體，進入前蛹期。', 3.5);
+                        }
+                        updateUI();
+                    }
+                    return;
+                }
+
+                // --- 前蛹期 / 蛹期 / 後蛹期 ---
+                if (state.stage >= 5 && state.stage <= 7) {
+                    state.growth += dt * 4.2;
+                    if (state.growth >= 100) {
+                        state.growth = 0;
+                        state.stage += 1;
+                        Sound.stageUp();
+                        if (state.stage === 6) setPromptOverride('🌿', '成功化蛹', '脫皮完成，化成一顆翠綠稜角分明的帶蛹囉！', 3.2);
+                        if (state.stage === 7) setPromptOverride('👀', '即將羽化', '進入後蛹期，半透明的蛹殼裡已經隱約透出白色翅膀與黑斑了！', 3.4);
+                        if (state.stage === 8) {
+                            butterfly.x = BOX.x + BOX.w - 122;
+                            butterfly.y = 228;
+                            spawnSparkles(butterfly.x, butterfly.y, 22);
+                            startInitialDrying();
+                            return;
+                        }
+                        updateUI();
+                    }
+                    return;
+                }
+
+                // --- 成蟲（紋白蝶） ---
+                if (state.stage === 8) {
+                    // 最高優先權：放飛大自然飛離動畫
+                    if (state.releasing) {
+                        butterfly.wingPhase += rawDt * 12.5;
+                        butterfly.vx += 130 * rawDt;
+                        butterfly.vy -= 145 * rawDt;
+                        butterfly.x += butterfly.vx * rawDt + Math.sin(state.elapsed * 7.5) * 28 * rawDt;
+                        butterfly.y += butterfly.vy * rawDt;
+                        butterfly.scale = Math.max(0.55, butterfly.scale - rawDt * 0.16);
+
+                        if (butterfly.x > W + 90 || butterfly.y < -90) {
+                            state.releasing = false;
+                            if (!state.released) {
+                                state.released = true;
+                                state.raisedCount += 1;
+                            }
+                            const gLabel = state.butterflyGender === 'male' ? '雄蝶（前翅各 1 黑點）' : '雌蝶（前翅各 2 黑點）';
+                            releaseSummaryText.textContent = `你已經成功養育並放飛了第 ${state.raisedCount} 隻紋白蝶（${gLabel}）！要再迎接下一隻 1 齡小菜蟲嗎？`;
+                            state.releaseBannerShown = true;
+                            releaseBanner.classList.remove('hidden');
+                            updateUI();
+                        }
+                        return;
+                    }
+
+                    if (state.released) {
+                        return;
+                    }
+
+                    // 一次性晾乾動畫
+                    if (state.dryingWings) {
+                        const perchX = BOX.x + BOX.w - 122;
+                        const perchY = 228;
+                        butterfly.x += (perchX - butterfly.x) * Math.min(1, rawDt * 4.2);
+                        butterfly.y += (perchY - butterfly.y) * Math.min(1, rawDt * 4.2);
+
+                        state.dryingTimer += rawDt;
+                        state.wingExpandProgress = Math.min(1, state.wingExpandProgress + rawDt / 2.6);
+                        butterfly.wingPhase += rawDt * 1.9;
+
+                        if (state.dryingTimer >= state.dryingDuration) {
+                            state.dryingWings = false;
+                            state.wingsDry = true;
+                            state.wingExpandProgress = 1.0;
+                            setPromptOverride('✨', '翅膀晾乾囉', '翅膀已經完全乾燥硬挺了！現在牠可以自由飛舞，想停下來時也能點「休息一下」。', 3.8);
+                            updateUI();
+                        }
+                        return;
+                    }
+
+                    // 停棲休息曬太陽
+                    if (state.restingOnTwig) {
+                        const perchX = BOX.x + BOX.w - 122;
+                        const perchY = 228;
+                        butterfly.x += (perchX - butterfly.x) * Math.min(1, rawDt * 4.2);
+                        butterfly.y += (perchY - butterfly.y) * Math.min(1, rawDt * 4.2);
+                        butterfly.wingPhase += rawDt * 1.65;
+                        return;
+                    }
+
+                    butterfly.wingPhase += rawDt * (state.feedingHoneyTimer > 0 ? 2.4 : 4.2);
+
+                    if (state.feedingHoneyTimer > 0) {
+                        state.feedingHoneyTimer -= rawDt;
+                        const targetX = W / 2 - 48;
+                        const targetY = FLOOR_Y - 54;
+                        butterfly.x += (targetX - butterfly.x) * Math.min(1, rawDt * 4);
+                        butterfly.y += (targetY - butterfly.y) * Math.min(1, rawDt * 4);
+                        return;
+                    }
+
+                    butterfly.x += butterfly.vx * rawDt;
+                    butterfly.y += butterfly.vy * rawDt + Math.sin(state.elapsed * 2.1) * 14 * rawDt;
+
+                    if (butterfly.x < BOX.x + 125) butterfly.vx = Math.abs(butterfly.vx);
+                    if (butterfly.x > BOX.x + BOX.w - 135) butterfly.vx = -Math.abs(butterfly.vx);
+                    if (butterfly.y < BOX.y + 100) butterfly.vy = Math.abs(butterfly.vy);
+                    if (butterfly.y > FLOOR_Y - 95) butterfly.vy = -Math.abs(butterfly.vy);
+                }
+            }
+
+            // =================================================================
+            // 9. 繪製函式（放大、細膩的科學繪本風格）
+            // =================================================================
+            function drawTerrarium() {
+                ctx.fillStyle = '#EFE9DD';
+                ctx.fillRect(0, 0, W, H);
+
+                const bgGrad = ctx.createLinearGradient(0, BOX.y, 0, BOX.y + BOX.h);
+                bgGrad.addColorStop(0, '#F8FAF3');
+                bgGrad.addColorStop(0.72, '#EFF3E8');
+                bgGrad.addColorStop(1, '#E5E0D0');
+                ctx.fillStyle = bgGrad;
+                ctx.beginPath();
+                ctx.roundRect(BOX.x, BOX.y, BOX.w, BOX.h, 18);
+                ctx.fill();
+
+                // 廚房紙巾（立體感壓紋）
+                ctx.save();
+                ctx.fillStyle = '#FAF7F0';
+                ctx.strokeStyle = '#DDD5C4';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.roundRect(BOX.x + 12, FLOOR_Y - 12, BOX.w - 24, 52, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#E6DFCE';
+                for (let px = BOX.x + 28; px < BOX.x + BOX.w - 24; px += 22) {
+                    for (let py = FLOOR_Y - 1; py < FLOOR_Y + 34; py += 14) {
+                        ctx.beginPath();
+                        ctx.arc(px, py, 1.4, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+                ctx.restore();
+
+                // 寫實斜插小樹枝
+                ctx.save();
+                ctx.strokeStyle = '#7A5A3E';
+                ctx.lineWidth = 15;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(BOX.x + BOX.w - 205, FLOOR_Y + 14);
+                ctx.quadraticCurveTo(BOX.x + BOX.w - 130, 290, BOX.x + BOX.w - 60, 118);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#9C7A58';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.moveTo(BOX.x + BOX.w - 200, FLOOR_Y + 10);
+                ctx.quadraticCurveTo(BOX.x + BOX.w - 128, 286, BOX.x + BOX.w - 61, 120);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#7A5A3E';
+                ctx.lineWidth = 7;
+                ctx.beginPath();
+                ctx.moveTo(BOX.x + BOX.w - 124, 246);
+                ctx.lineTo(BOX.x + BOX.w - 172, 206);
+                ctx.stroke();
+
+                ctx.fillStyle = '#8DB36E';
+                ctx.beginPath();
+                ctx.ellipse(BOX.x + BOX.w - 178, 200, 10, 5, -0.6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                // 玻璃反光斜線
+                ctx.save();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.52)';
+                ctx.lineWidth = 18;
+                ctx.beginPath();
+                ctx.moveTo(BOX.x + 65, BOX.y + 12);
+                ctx.lineTo(BOX.x + 25, BOX.y + 135);
+                ctx.stroke();
+                ctx.lineWidth = 6;
+                ctx.beginPath();
+                ctx.moveTo(BOX.x + 95, BOX.y + 12);
+                ctx.lineTo(BOX.x + 62, BOX.y + 105);
+                ctx.stroke();
+                ctx.restore();
+
+                // 飼養箱外框
+                ctx.strokeStyle = '#C2BAAA';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.roundRect(BOX.x, BOX.y, BOX.w, BOX.h, 18);
+                ctx.stroke();
+
+                // 頂部透氣網蓋
+                ctx.fillStyle = '#D7E0D0';
+                ctx.strokeStyle = '#AAB8A2';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(BOX.x + 18, BOX.y - 12, BOX.w - 36, 20, 8);
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            function drawLeaves() {
+                for (const lf of leaves) {
+                    const ratio = Math.max(0.32, lf.hp / lf.maxHp);
+                    const s = 0.65 + ratio * 0.45;
+
+                    ctx.save();
+                    ctx.translate(lf.x, lf.y);
+                    ctx.scale(s, s);
+
+                    ctx.fillStyle = 'rgba(72, 68, 52, 0.16)';
+                    ctx.beginPath();
+                    ctx.ellipse(2, 10, 74, 24, -0.04, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    if (lf.type === 'cabbage') {
+                        const grad = ctx.createRadialGradient(-10, -8, 12, 0, 0, 82);
+                        grad.addColorStop(0, '#CBE2AC');
+                        grad.addColorStop(0.55, '#9DC77D');
+                        grad.addColorStop(1, '#75A65A');
+
+                        ctx.fillStyle = grad;
+                        ctx.strokeStyle = '#56803E';
+                        ctx.lineWidth = 2.2;
+                        ctx.beginPath();
+                        ctx.moveTo(-76, 8);
+                        ctx.bezierCurveTo(-72, -26, -42, -38, -14, -30);
+                        ctx.bezierCurveTo(6, -40, 38, -36, 58, -18);
+                        ctx.bezierCurveTo(78, -6, 78, 16, 56, 26);
+                        ctx.bezierCurveTo(32, 34, 4, 28, -18, 30);
+                        ctx.bezierCurveTo(-48, 32, -72, 24, -76, 8);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.stroke();
+
+                        ctx.strokeStyle = '#EFF4DC';
+                        ctx.lineWidth = 5.5;
+                        ctx.lineCap = 'round';
+                        ctx.beginPath();
+                        ctx.moveTo(-70, 6);
+                        ctx.quadraticCurveTo(-10, -2, 58, -2);
+                        ctx.stroke();
+
+                        ctx.strokeStyle = 'rgba(239, 244, 220, 0.85)';
+                        ctx.lineWidth = 2.2;
+                        const veins = [
+                            [-46, 2, -24, -22], [-18, 0, 4, -26], [12, -1, 34, -21],
+                            [-42, 4, -20, 22], [-14, 2, 10, 22], [16, 0, 38, 18]
+                        ];
+                        for (const [x1, y1, x2, y2] of veins) {
+                            ctx.beginPath();
+                            ctx.moveTo(x1, y1);
+                            ctx.quadraticCurveTo((x1 + x2) / 2, y1 + (y2 - y1) * 0.25, x2, y2);
+                            ctx.stroke();
+                        }
+                    } else {
+                        const stemGrad = ctx.createLinearGradient(-76, -12, -10, 12);
+                        stemGrad.addColorStop(0, '#EBF2E1');
+                        stemGrad.addColorStop(1, '#BED4A8');
+                        ctx.fillStyle = stemGrad;
+                        ctx.strokeStyle = '#87A371';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(-76, 6);
+                        ctx.quadraticCurveTo(-48, -14, -12, -12);
+                        ctx.lineTo(-10, 12);
+                        ctx.quadraticCurveTo(-48, 22, -76, 6);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.stroke();
+
+                        const leafGrad = ctx.createRadialGradient(22, -6, 8, 26, 0, 56);
+                        leafGrad.addColorStop(0, '#7FB366');
+                        leafGrad.addColorStop(0.65, '#598D47');
+                        leafGrad.addColorStop(1, '#416E32');
+                        ctx.fillStyle = leafGrad;
+                        ctx.strokeStyle = '#315425';
+                        ctx.lineWidth = 2.2;
+                        ctx.beginPath();
+                        ctx.moveTo(-16, -10);
+                        ctx.bezierCurveTo(10, -40, 62, -32, 74, -2);
+                        ctx.bezierCurveTo(78, 24, 34, 36, -14, 14);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.stroke();
+
+                        ctx.strokeStyle = 'rgba(218, 236, 198, 0.72)';
+                        ctx.lineWidth = 2.4;
+                        ctx.beginPath();
+                        ctx.moveTo(-16, 2);
+                        ctx.quadraticCurveTo(26, -2, 64, -2);
+                        ctx.stroke();
+                        ctx.lineWidth = 1.4;
+                        ctx.beginPath();
+                        ctx.moveTo(6, 1); ctx.quadraticCurveTo(22, -14, 36, -20);
+                        ctx.moveTo(28, -1); ctx.quadraticCurveTo(44, -14, 54, -16);
+                        ctx.moveTo(8, 2); ctx.quadraticCurveTo(22, 16, 38, 19);
+                        ctx.moveTo(30, 0); ctx.quadraticCurveTo(44, 12, 56, 14);
+                        ctx.stroke();
+                    }
+
+                    ctx.fillStyle = '#FAF7F0';
+                    for (const b of lf.bites) {
+                        ctx.beginPath();
+                        ctx.arc(b.ox * 0.85, b.oy * 0.85, b.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    ctx.restore();
+                }
+            }
+
+            function drawPoops() {
+                for (const p of poops) {
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(50, 48, 38, 0.22)';
+                    ctx.beginPath();
+                    ctx.ellipse(p.x + 1, p.y + 3, p.r * 1.15, p.r * 0.6, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#3B522E';
+                    ctx.beginPath();
+                    ctx.ellipse(p.x, p.y, p.r, p.r * 0.75, 0.2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            function drawHungryBubble() {
+                if (state.stage > 4 || leaves.length > 0 || state.noLeafTimer < 2.2) return;
+
+                const ageScale = [0.92, 1.08, 1.24, 1.4, 1.56][state.stage];
+                const step = 12.2 * ageScale;
+                const totalLen = 9 * step;
+                const headX = worm.x + worm.dir * (totalLen / 2 + 4);
+                const bob = Math.sin(state.elapsed * 3.0) * 3.5;
+                const bx = Math.max(BOX.x + 42, Math.min(BOX.x + BOX.w - 42, headX));
+                const by = worm.y - 54 * ageScale + bob;
+
+                ctx.save();
+                ctx.fillStyle = 'rgba(255, 253, 248, 0.96)';
+                ctx.strokeStyle = '#C9BFA9';
+                ctx.lineWidth = 1.6;
+
+                ctx.beginPath();
+                ctx.arc(bx - worm.dir * 8, by + 26, 3.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(bx - worm.dir * 3, by + 18, 4.8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.ellipse(bx, by, 21, 18, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.font = '18px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('🥬', bx, by + 1);
+                ctx.restore();
+            }
+
+            function drawCaterpillar() {
+                const pal = STAGES[state.stage].palette;
+                const ageScale = [0.92, 1.08, 1.24, 1.4, 1.56][state.stage];
+                const segCount = 10;
+                const step = 12.2 * ageScale;
+                const totalLen = (segCount - 1) * step;
+                const baseR = 11.2 * ageScale;
+
+                const walkPhase = worm.eating ? state.elapsed * 1.8 : state.elapsed * 3.0;
+                const chewBob = worm.eating ? Math.sin(state.elapsed * 11) * 1.8 : 0;
+                const moltShake = state.moltTimer > 0 ? Math.sin(state.elapsed * 22) * 1.8 : 0;
+
+                ctx.save();
+                ctx.translate(worm.x, worm.y);
+                ctx.scale(worm.dir, 1);
+
+                ctx.fillStyle = state.stage <= 1 ? 'rgba(90, 82, 66, 0.28)' : 'rgba(58, 70, 48, 0.24)';
+                ctx.beginPath();
+                ctx.ellipse(0, baseR * 0.78, totalLen * 0.56 + baseR * 0.6, Math.max(4, 6.2 * ageScale), 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                const nodes = [];
+                for (let i = 0; i < segCount; i++) {
+                    const nx = totalLen / 2 - i * step;
+                    const wave = Math.sin(walkPhase - i * 0.65) * (worm.eating ? 0.6 : 2.1 * ageScale);
+                    const arch = Math.sin((i / (segCount - 1)) * Math.PI) * (2.2 * ageScale);
+                    const ny = -baseR * 0.28 + wave - arch + (i === 0 ? chewBob : 0) + (i <= 2 ? moltShake * 0.35 : 0);
+
+                    let rFactor = 0.88 + Math.sin((i / (segCount - 1)) * Math.PI) * 0.24;
+                    if (i === 0) rFactor = state.stage === 0 ? 1.24 : state.stage === 1 ? 1.08 : 1.02;
+                    else if (i === segCount - 2) rFactor = 0.7;
+                    else if (i === segCount - 1) rFactor = 0.5;
+
+                    nodes.push({ x: nx, y: ny, r: baseR * rFactor, i });
+                }
+
+                // 3 對胸足 + 4 對腹足 + 尾足
+                ctx.strokeStyle = pal.stroke;
+                ctx.lineWidth = Math.max(0.9, 1.2 * ageScale);
+                for (let i = 1; i <= 8; i++) {
+                    if (i === 4) continue;
+                    const n = nodes[i];
+                    const isThoracic = i <= 3;
+                    const footLift = Math.max(0, Math.sin(walkPhase - i * 0.65)) * 1.8;
+                    ctx.fillStyle = isThoracic
+                        ? (state.stage <= 1 ? '#8C7A62' : pal.headStroke)
+                        : (state.stage <= 1 ? '#DBD3B8' : pal.bot);
+                    ctx.beginPath();
+                    ctx.ellipse(
+                        n.x + (isThoracic ? 2.2 * ageScale : 0),
+                        n.y + n.r * 0.82 - footLift,
+                        (isThoracic ? 2.4 : 2.9) * ageScale,
+                        3.6 * ageScale,
+                        isThoracic ? 0.3 : 0,
+                        0, Math.PI * 2
+                    );
+                    ctx.fill();
+                    ctx.stroke();
+                }
+
+                for (let idx = nodes.length - 1; idx >= 0; idx--) {
+                    const n = nodes[idx];
+                    const isHead = idx === 0;
+                    const isTail = idx === segCount - 1;
+
+                    if (!isHead) {
+                        ctx.fillStyle = pal.fuzz;
+                        ctx.beginPath();
+                        ctx.arc(n.x, n.y - n.r * 0.12, n.r + (state.stage === 0 ? 1.4 : 2.6), 0, Math.PI * 2);
+                        ctx.fill();
+
+                        if (state.stage >= 1) {
+                            ctx.strokeStyle = 'rgba(255, 255, 245, 0.72)';
+                            ctx.lineWidth = 1;
+                            for (let h = -2; h <= 2; h++) {
+                                const ang = -Math.PI / 2 + h * 0.38;
+                                ctx.beginPath();
+                                ctx.moveTo(n.x + Math.cos(ang) * n.r, n.y + Math.sin(ang) * n.r);
+                                ctx.lineTo(n.x + Math.cos(ang) * (n.r + 3.2), n.y + Math.sin(ang) * (n.r + 3.2));
+                                ctx.stroke();
+                            }
+                        }
+                    }
+
+                    const grad = ctx.createRadialGradient(
+                        n.x - n.r * 0.25, n.y - n.r * 0.38, n.r * 0.1,
+                        n.x, n.y, n.r
+                    );
+                    if (isHead) {
+                        grad.addColorStop(0, pal.head);
+                        grad.addColorStop(1, pal.headStroke);
+                    } else {
+                        grad.addColorStop(0, pal.top);
+                        grad.addColorStop(0.55, pal.mid);
+                        grad.addColorStop(1, pal.bot);
+                    }
+
+                    ctx.fillStyle = grad;
+                    ctx.strokeStyle = isHead ? pal.headStroke : pal.stroke;
+                    ctx.lineWidth = Math.max(1.0, 1.3 * ageScale);
+                    ctx.beginPath();
+                    ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    if (state.stage === 0 && !isHead && idx >= 2 && idx <= 6 && state.hunger > 35) {
+                        ctx.fillStyle = 'rgba(130, 178, 92, 0.32)';
+                        ctx.beginPath();
+                        ctx.ellipse(n.x, n.y + n.r * 0.1, n.r * 0.65, n.r * 0.45, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    if (!isHead && !isTail && pal.stripe) {
+                        ctx.fillStyle = pal.stripe;
+                        ctx.beginPath();
+                        ctx.ellipse(n.x, n.y - n.r * 0.62, n.r * 0.65, Math.max(1.4, 2.3 * ageScale), 0, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    if (!isHead && !isTail && idx >= 1 && idx <= 7 && state.stage >= 2) {
+                        const spAlpha = state.stage === 2 ? 0.5 : 0.9;
+                        ctx.fillStyle = `rgba(248, 228, 122, ${spAlpha})`;
+                        ctx.beginPath();
+                        ctx.arc(n.x, n.y + n.r * 0.28, Math.max(1.4, 2.2 * ageScale), 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = `rgba(42, 48, 36, ${spAlpha})`;
+                        ctx.beginPath();
+                        ctx.arc(n.x, n.y + n.r * 0.28, Math.max(0.7, 1.1 * ageScale), 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    if (isHead) {
+                        ctx.fillStyle = '#1D1A15';
+                        ctx.beginPath();
+                        ctx.arc(n.x + n.r * 0.36, n.y - n.r * 0.14, Math.max(1.6, 2.3 * ageScale), 0, Math.PI * 2);
+                        ctx.arc(n.x + n.r * 0.5, n.y + n.r * 0.08, Math.max(1.1, 1.5 * ageScale), 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+                        ctx.beginPath();
+                        ctx.arc(n.x - n.r * 0.16, n.y - n.r * 0.36, Math.max(1.5, 2.6 * ageScale), 0, Math.PI * 2);
+                        ctx.fill();
+
+                        const bite = worm.eating ? Math.abs(Math.sin(state.elapsed * 11)) * 2.2 * ageScale : 0;
+                        ctx.fillStyle = '#3B2D20';
+                        ctx.beginPath();
+                        ctx.arc(n.x + n.r * 0.64, n.y + n.r * 0.4, Math.max(1.5, 2.2 * ageScale) + bite * 0.24, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                ctx.restore();
+            }
+
+            function drawPrepupaOnTwig() {
+                const pal = STAGES[5].palette;
+                const px = BOX.x + BOX.w - 122;
+                const py = 242;
+
+                ctx.save();
+                ctx.translate(px, py);
+                ctx.rotate(0.46);
+                ctx.scale(1.18, 1.18);
+
+                ctx.strokeStyle = 'rgba(255, 255, 250, 0.9)';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(-24, -4);
+                ctx.lineTo(26, -4);
+                ctx.stroke();
+
+                const sway = Math.sin(state.elapsed * 1.5) * 1.2;
+                for (let i = 7; i >= 0; i--) {
+                    const bx = sway * 0.2;
+                    const by = -38 + i * 11;
+                    const br = 10 + Math.sin((i / 7) * Math.PI) * 3.8;
+
+                    const grad = ctx.createRadialGradient(bx - 3, by - 3, 2, bx, by, br);
+                    grad.addColorStop(0, pal.top);
+                    grad.addColorStop(1, pal.bot);
+                    ctx.fillStyle = grad;
+                    ctx.strokeStyle = pal.stroke;
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.arc(bx, by, br, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+
+                ctx.restore();
+            }
+
+            function drawChrysalis(isLate) {
+                const px = BOX.x + BOX.w - 120;
+                const py = 244;
+
+                ctx.save();
+                ctx.translate(px, py);
+                ctx.rotate(0.42);
+                ctx.scale(1.22, 1.22);
+
+                ctx.strokeStyle = 'rgba(255, 255, 250, 0.9)';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(-22, -2);
+                ctx.lineTo(22, -2);
+                ctx.stroke();
+
+                const grad = ctx.createLinearGradient(-16, -42, 16, 46);
+                if (isLate) {
+                    grad.addColorStop(0, '#EAEDE0');
+                    grad.addColorStop(0.5, '#F8F9F0');
+                    grad.addColorStop(1, '#CED8C0');
+                } else {
+                    grad.addColorStop(0, '#B9DA96');
+                    grad.addColorStop(0.5, '#8FBF6E');
+                    grad.addColorStop(1, '#68964C');
+                }
+
+                ctx.fillStyle = grad;
+                ctx.strokeStyle = isLate ? '#9BA68F' : '#537D3B';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.moveTo(0, -44);
+                ctx.quadraticCurveTo(20, -18, 17, 10);
+                ctx.quadraticCurveTo(11, 34, 0, 48);
+                ctx.quadraticCurveTo(-12, 32, -16, 8);
+                ctx.quadraticCurveTo(-19, -18, 0, -44);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                if (isLate) {
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+                    ctx.beginPath();
+                    ctx.ellipse(2, 2, 10, 20, 0.1, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = 'rgba(48, 50, 44, 0.72)';
+                    ctx.beginPath();
+                    ctx.arc(4, 14, 3.6, 0, Math.PI * 2);
+                    ctx.arc(5, -6, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = 'rgba(72, 76, 65, 0.48)';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -32);
+                    ctx.lineTo(9, 14);
+                    ctx.stroke();
+                }
+
+                ctx.restore();
+            }
+
+            function drawHoneyDish() {
+                if (state.stage !== 8) return;
+                const dx = W / 2 - 48;
+                const dy = FLOOR_Y + 6;
+                ctx.save();
+                ctx.fillStyle = '#F5F0E6';
+                ctx.strokeStyle = '#CFC6B4';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.ellipse(dx, dy, 34, 11, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#E8B85B';
+                ctx.beginPath();
+                ctx.ellipse(dx, dy - 1, 24, 7, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function drawButterflyWingSide(side, flapScale, isFemale) {
+                const wingBase = isFemale ? '#FAF6E8' : '#FFFFFF';
+                const wingMid = isFemale ? '#F3EFE0' : '#F8F9F2';
+                const wingEdge = isFemale ? '#E4DFCC' : '#E7EAE0';
+
+                ctx.save();
+                ctx.scale(side * flapScale, 1);
+
+                // 後翅
+                const hindGrad = ctx.createRadialGradient(14, 18, 4, 22, 22, 40);
+                hindGrad.addColorStop(0, wingBase);
+                hindGrad.addColorStop(0.7, wingMid);
+                hindGrad.addColorStop(1, wingEdge);
+                ctx.fillStyle = hindGrad;
+                ctx.strokeStyle = '#BDC2B4';
+                ctx.lineWidth = 1.1;
+                ctx.beginPath();
+                ctx.moveTo(2, 4);
+                ctx.bezierCurveTo(22, -2, 48, 8, 44, 28);
+                ctx.bezierCurveTo(40, 46, 18, 52, 4, 34);
+                ctx.quadraticCurveTo(1, 20, 2, 4);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.strokeStyle = 'rgba(154, 160, 144, 0.5)';
+                ctx.lineWidth = 0.85;
+                ctx.beginPath();
+                ctx.moveTo(4, 10); ctx.quadraticCurveTo(22, 10, 40, 18);
+                ctx.moveTo(4, 16); ctx.quadraticCurveTo(20, 20, 38, 32);
+                ctx.moveTo(4, 22); ctx.quadraticCurveTo(16, 30, 26, 42);
+                ctx.stroke();
+
+                ctx.fillStyle = 'rgba(54, 58, 50, 0.72)';
+                ctx.beginPath();
+                ctx.ellipse(28, 10, 3.6, 2.4, -0.25, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 前翅
+                const foreGrad = ctx.createRadialGradient(16, -16, 4, 28, -16, 56);
+                foreGrad.addColorStop(0, wingBase);
+                foreGrad.addColorStop(0.72, wingMid);
+                foreGrad.addColorStop(1, wingEdge);
+                ctx.fillStyle = foreGrad;
+                ctx.strokeStyle = '#B7BCB0';
+                ctx.lineWidth = 1.15;
+                ctx.beginPath();
+                ctx.moveTo(2, -6);
+                ctx.bezierCurveTo(18, -36, 56, -42, 62, -20);
+                ctx.bezierCurveTo(64, -4, 48, 10, 2, 6);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.strokeStyle = 'rgba(150, 156, 140, 0.55)';
+                ctx.lineWidth = 0.9;
+                ctx.beginPath();
+                ctx.moveTo(3, -3); ctx.quadraticCurveTo(24, -18, 50, -28);
+                ctx.moveTo(3, -1); ctx.quadraticCurveTo(26, -10, 56, -14);
+                ctx.moveTo(3, 2);  ctx.quadraticCurveTo(24, -1, 48, 1);
+                ctx.stroke();
+
+                // 炭黑翅尖
+                ctx.fillStyle = 'rgba(50, 54, 46, 0.88)';
+                ctx.beginPath();
+                ctx.moveTo(42, -33);
+                ctx.quadraticCurveTo(58, -32, 61, -20);
+                ctx.quadraticCurveTo(60, -14, 52, -13);
+                ctx.quadraticCurveTo(46, -24, 42, -33);
+                ctx.closePath();
+                ctx.fill();
+
+                // 性別黑斑（雄蝶每翅 1 點；雌蝶每翅 2 點）
+                ctx.fillStyle = 'rgba(46, 50, 42, 0.9)';
+                ctx.beginPath();
+                ctx.arc(34, -15, 4.4, 0, Math.PI * 2);
+                if (isFemale) {
+                    ctx.arc(28, -3, 4.1, 0, Math.PI * 2);
+                }
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(92, 96, 86, 0.16)';
+                ctx.beginPath();
+                ctx.ellipse(6, -2, 8, 10, 0.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            }
+
+            function drawButterfly() {
+                const isFemale = state.butterflyGender === 'female';
+                const isPerched = state.dryingWings || state.restingOnTwig;
+                const expand = state.dryingWings ? (0.48 + 0.52 * state.wingExpandProgress) : 1.0;
+                const rawFlap = state.dryingWings
+                    ? (0.28 + 0.72 * (0.5 + 0.5 * Math.sin(butterfly.wingPhase)))
+                    : (state.restingOnTwig
+                        ? (0.68 + 0.32 * (0.5 + 0.5 * Math.sin(butterfly.wingPhase)))
+                        : (0.66 + 0.34 * Math.abs(Math.sin(butterfly.wingPhase))));
+                const flapScale = rawFlap * expand;
+                const gentlyTilt = isPerched ? 0.14 : Math.sin(state.elapsed * 1.6) * 0.06;
+
+                ctx.save();
+                ctx.translate(butterfly.x, butterfly.y);
+
+                // 暖陽斜光與光暈
+                if (isPerched) {
+                    ctx.save();
+                    const sunAlpha = 0.24 + 0.08 * Math.sin(state.elapsed * 2.2);
+                    const sunBeam = ctx.createRadialGradient(0, -10, 12, 0, -10, 125);
+                    sunBeam.addColorStop(0, `rgba(255, 240, 180, ${sunAlpha})`);
+                    sunBeam.addColorStop(0.55, `rgba(255, 228, 150, ${sunAlpha * 0.45})`);
+                    sunBeam.addColorStop(1, 'rgba(255, 228, 150, 0)');
+                    ctx.fillStyle = sunBeam;
+                    ctx.beginPath();
+                    ctx.arc(0, -10, 125, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                ctx.rotate(gentlyTilt);
+                const adultScale = state.releasing ? butterfly.scale : 1.0;
+                ctx.scale(1.22 * adultScale, 1.22 * adultScale * (0.86 + 0.14 * expand));
+
+                drawButterflyWingSide(-1, flapScale, isFemale);
+                drawButterflyWingSide(1, flapScale, isFemale);
+
+                ctx.fillStyle = '#52564B';
+                ctx.beginPath();
+                ctx.ellipse(0, 14, 3.3, 15, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#3C4037';
+                ctx.beginPath();
+                ctx.ellipse(0, -4, 4.2, 7.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#30342C';
+                ctx.beginPath();
+                ctx.arc(0, -13, 3.4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#1D201A';
+                ctx.beginPath();
+                ctx.arc(-2.5, -13.5, 1.4, 0, Math.PI * 2);
+                ctx.arc(2.5, -13.5, 1.4, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = '#3A3E35';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(-1.2, -15);
+                ctx.quadraticCurveTo(-8, -28, -14, -30);
+                ctx.moveTo(1.2, -15);
+                ctx.quadraticCurveTo(8, -28, 14, -30);
+                ctx.stroke();
+
+                ctx.fillStyle = '#2B2E26';
+                ctx.beginPath();
+                ctx.arc(-14, -30, 1.5, 0, Math.PI * 2);
+                ctx.arc(14, -30, 1.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (state.feedingHoneyTimer > 0) {
+                    ctx.strokeStyle = '#6B5A45';
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -16);
+                    ctx.bezierCurveTo(0, -24, 10, -26, 8, -20);
+                    ctx.stroke();
+                }
+
+                ctx.restore();
+            }
+
+            function drawSparkles() {
+                for (const sp of sparkles) {
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, sp.alpha);
+                    ctx.fillStyle = '#FFE08A';
+                    ctx.beginPath();
+                    ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            function render() {
+                ctx.clearRect(0, 0, W, H);
+                drawTerrarium();
+                drawLeaves();
+                drawPoops();
+                drawHoneyDish();
+
+                if (state.stage <= 4) {
+                    drawCaterpillar();
+                    drawHungryBubble();
+                } else if (state.stage === 5) {
+                    drawPrepupaOnTwig();
+                } else if (state.stage === 6) {
+                    drawChrysalis(false);
+                } else if (state.stage === 7) {
+                    drawChrysalis(true);
+                } else if (!state.released) {
+                    drawButterfly();
+                }
+
+                drawSparkles();
+            }
+
+            let lastTime = 0;
+            function loop(timestamp) {
+                if (!lastTime) lastTime = timestamp;
+                const rawDt = Math.min(0.05, (timestamp - lastTime) / 1000);
+                lastTime = timestamp;
+
+                update(rawDt);
+                render();
+
+                if (Math.floor(timestamp / 220) !== Math.floor((timestamp - rawDt * 1000) / 220)) {
+                    updateUI();
+                }
+                requestAnimationFrame(loop);
+            }
+
+            function init() {
+                buildStageChips();
+                buildGuideModal();
+                resetDefaultLeaf();
+                updateUI();
+                render();
+                requestAnimationFrame(loop);
+            }
+
+            window.addEventListener('resize', render);
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+        })();
+    </script>
+</body>
+</html>
